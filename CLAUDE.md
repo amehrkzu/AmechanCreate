@@ -23,6 +23,7 @@
   - 絵文字メーカー(emoji-maker.html。ディスコードの絵文字):[docs/emojiMaker.md](docs/emojiMaker.md)
   - GIFメーカー(gif-maker.html。動画を切り抜いて GIF):[docs/gifMaker.md](docs/gifMaker.md)
   - Tシャツ画像データメーカー(tshirt-designer.html):[docs/tshirtDesigner.md](docs/tshirtDesigner.md)
+  - 〇〇を着る理由。メーカー(heattech-maker.html。特例でサイトの決まりに合わせない):[docs/heattechMaker.md](docs/heattechMaker.md)
   - アプリダウンロード(download/):[docs/Download.md](docs/Download.md)
 - その他
   - バックログの見える化(backlog.html):[docs/BacklogView.md](docs/BacklogView.md)

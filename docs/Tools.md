@@ -1,6 +1,6 @@
 # ツール系(基盤)— このサイトのツールに共通
 
-最終更新:2026-11-17
+最終更新:2026-12-15
 
 ## ツール一覧
 | ツール | ファイル | 詳しい md |
@@ -15,6 +15,7 @@
 | 絵文字メーカー(ディスコード) | `emoji-maker.html` | [emojiMaker.md](emojiMaker.md) |
 | GIFメーカー(動画を切り抜いて GIF) | `gif-maker.html` | [gifMaker.md](gifMaker.md) |
 | Tシャツ画像データメーカー | `tshirt-designer.html` | [tshirtDesigner.md](tshirtDesigner.md) |
+| 〇〇を着る理由。メーカー | `heattech-maker.html` | [heattechMaker.md](heattechMaker.md) |
 | アプリダウンロード | `download/` | [Download.md](Download.md) |
 
 ## 共通の決まり

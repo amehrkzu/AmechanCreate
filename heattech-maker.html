@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>なんちゃって「わたしが毎日、〇〇を着る理由。」ジェネレーター</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-jp@5/900.css">
+<style>
+  :root{--red:#e60012;--bg:#f3f1ee;--panel:#fff;--line:#e2ddd7;--ink:#222;--sub:#777}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+  header{padding:18px 24px 6px}
+  header h1{margin:0;font-size:20px;font-weight:900}
+  header h1 span{color:var(--red)}
+  header p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+  .wrap{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:16px 24px 32px;align-items:start}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}.preview{order:-1}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .group{margin-bottom:16px}
+  .group:last-child{margin-bottom:0}
+  .gtitle{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  label{display:block;font-size:12px;color:var(--sub);margin:8px 0 4px}
+  input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fcfbfa}
+  textarea{resize:vertical;line-height:1.5}
+  input[type=text]:focus,textarea:focus{outline:2px solid #f6b0b6;border-color:var(--red)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;padding:8px;border:0;background:#fcfbfa;font:inherit;font-size:13px;cursor:pointer}
+  .seg button.on{background:var(--red);color:#fff;font-weight:700}
+  .imgrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .imgrow .lbl{font-size:12px;font-weight:700;width:44px}
+  .btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
+  .btn:hover{border-color:var(--red);color:var(--red)}
+  .hint{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.5}
+  .check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin-top:8px}
+  .check input{accent-color:var(--red)}
+  .canvasbox{background:#d9d5cf;border-radius:12px;padding:16px;display:flex;justify-content:center}
+  canvas{width:100%;max-width:1000px;height:auto;display:block;box-shadow:0 6px 24px rgba(0,0,0,.18);cursor:grab;touch-action:none;background:#fff}
+  canvas.dragging{cursor:grabbing}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .save{padding:12px 28px;background:var(--red);color:#fff;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(230,0,18,.3)}
+  .save:hover{filter:brightness(1.08)}
+  .note{font-size:11px;color:var(--sub);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>わたしが毎日、<span>〇〇を着る理由。</span>ジェネレーター</h1>
+  <p>あのコラボ広告っぽい画像を作って遊べる、なんちゃってツールです（非公式）</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="group">
+      <div class="gtitle">画像</div>
+      <div class="seg" id="countSeg">
+        <button data-n="1">1枚（横長）</button>
+        <button data-n="2" class="on">2枚（正方形）</button>
+      </div>
+      <div class="imgrow" id="row0">
+        <span class="lbl" id="lbl0">左</span>
+        <button class="btn" data-pick="0">画像を選ぶ</button>
+        <button class="btn" data-reset="0">リセット</button>
+      </div>
+      <div class="imgrow" id="row1">
+        <span class="lbl">右</span>
+        <button class="btn" data-pick="1">画像を選ぶ</button>
+        <button class="btn" data-reset="1">リセット</button>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="hint">プレビュー上で画像をドラッグで位置調整、ホイール／2本指でつまんで拡大縮小。画像枠に直接ドロップもOK。</div>
+    </div>
+
+    <div class="group">
+      <div class="gtitle">下部テキスト</div>
+      <label>愛用歴</label>
+      <select id="years"></select>
+      <label>左の小さい文字（改行OK）</label>
+      <textarea id="who" rows="3">ファイナルファンタジーXIV
+○○○○
+○○○○ 様</textarea>
+      <label>キャッチコピー</label>
+      <input type="text" id="catch" value="○○○○○○○○○○○○○○○。">
+      <label>本文（長いと自動で文字が小さくなります）</label>
+      <textarea id="body" rows="5">○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○
+○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○○</textarea>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="canvasbox"><canvas id="cv" width="1600" height="1400"></canvas></div>
+    <div class="actions">
+      <button class="save" id="save">PNGで保存</button>
+    </div>
+    <div class="note">出力サイズ：1600 × 1400px</div>
+  </div>
+</div>
+
+<script>
+const W = 1600, H = 1400, M = 70, IW = W - M * 2;
+const RED = '#e60012';
+// ヘッダーの文字は固定(変えられない)
+const HEADLINE = 'わたしが毎日、\n〇ートテックを着る理由。', LOGO_MAIN = '○EATTECH', LOGO_SUB = 'NANTTYATTE 〇ECHNOLOGY';
+const COPYRIGHT = '© SQUARE ENIX',CR_SIZE = 52, CR_INSET = 66;
+const FONT = '"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+const IMG_Y = 275, GAP = 24, SQ = (IW - GAP) / 2; // 718
+const IMG_H = SQ;
+const CAP_Y = IMG_Y + IMG_H + 26, CAP_H = 300;
+const BAR2_Y = CAP_Y + CAP_H + 30;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+let count = 2;
+const slots = [
+  { img: null, zoom: 1, ox: 0, oy: 0 },
+  { img: null, zoom: 1, ox: 0, oy: 0 },
+];
+
+function slotRects() {
+  if (count === 1) return [{ x: M, y: IMG_Y, w: IW, h: IMG_H }];
+  return [
+    { x: M, y: IMG_Y, w: SQ, h: SQ },
+    { x: M + SQ + GAP, y: IMG_Y, w: SQ, h: SQ },
+  ];
+}
+
+function font(weight, size) { return `${weight} ${size}px ${FONT}`; }
+
+// 日本語用の折り返し（句読点はぶら下げ）
+const HANG = '、。，．,.・ー）」』】！？!?…ぁぃぅぇぉっゃゅょァィゥェォッャュョ';
+function wrap(text, maxW) {
+  const out = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const ch of [...para]) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxW && line !== '' && !HANG.includes(ch)) {
+        out.push(line);
+        line = ch;
+      } else line = test;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+function fitFont(text, weight, size, maxW, min = 10) {
+  let s = size;
+  ctx.font = font(weight, s);
+  while (s > min && ctx.measureText(text).width > maxW) { s -= 1; ctx.font = font(weight, s); }
+  return s;
+}
+
+function drawImage(slot, r) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  if (!slot.img) {
+    ctx.fillStyle = '#ecebe8'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = '#c9c5bf'; ctx.lineWidth = 4; ctx.setLineDash([16, 12]);
+    ctx.strokeRect(r.x + 20, r.y + 20, r.w - 40, r.h - 40); ctx.setLineDash([]);
+    ctx.fillStyle = '#9a958e'; ctx.font = font(700, 36); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('クリック or ドロップで画像を追加', r.x + r.w / 2, r.y + r.h / 2);
+    ctx.restore(); return;
+  }
+  const im = slot.img;
+  const s = Math.max(r.w / im.width, r.h / im.height) * slot.zoom;
+  const dw = im.width * s, dh = im.height * s;
+  const mx = (dw - r.w) / 2, my = (dh - r.h) / 2;
+  slot.ox = Math.max(-mx, Math.min(mx, slot.ox));
+  slot.oy = Math.max(-my, Math.min(my, slot.oy));
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(im, r.x + (r.w - dw) / 2 + slot.ox, r.y + (r.h - dh) / 2 + slot.oy, dw, dh);
+  ctx.restore();
+}
+
+function drawLogo(x, y) {
+  // オリジナルの簡易マーク（暖色グラデーションのグリッド）
+  const cols = 9, rows = 3, c = 13, g = 3;
+  const colors = ['#f7a600', '#f39200', '#ee7d1a', '#e95a2b', '#e6392f', '#e2244d', '#d61f6c', '#b52a87', '#8e3293'];
+  ctx.font = font(900, 30); ctx.fillStyle = RED; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const main = LOGO_MAIN;
+  const mw = cols * (c + g) - g;
+  const ms = fitFont(main, 900, 30, 170);
+  ctx.fillStyle = RED; ctx.fillText(main, x, y + 26);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    ctx.globalAlpha = 1 - j * 0.22;
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(x + i * (c + g), y + 38 + j * (c + g), c, c);
+  }
+  ctx.globalAlpha = 1;
+  const sub = LOGO_SUB;
+  ctx.fillStyle = '#d61f6c'; fitFont(sub, 700, 13, Math.max(mw, 170));
+  ctx.fillText(sub, x, y + 38 + rows * (c + g) + 14);
+  return Math.max(mw, ctx.measureText(main).width, 150);
+}
+
+function render() {
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+
+  // 上の赤ライン
+  ctx.fillStyle = RED; ctx.fillRect(M, 52, IW, 14);
+
+  // ロゴ
+  const hx = M + drawLogo(M, 108) + 44;
+
+  // 右上の権利表記の幅(見出しの幅を決めるのに先に測る。描くのは見出しのあと)
+  ctx.font = font(400, CR_SIZE);
+  const crW = ctx.measureText(COPYRIGHT).width + CR_INSET;
+
+  // 見出し
+  const hl = HEADLINE.split('\n');
+  const hMax = W - M - crW - 40 - hx;
+  let hs = 60;
+  ctx.font = font(900, hs);
+  while (hs > 24 && hl.some(l => ctx.measureText(l).width > hMax)) { hs--; ctx.font = font(900, hs); }
+  const lh = hs * 1.28;
+  const hTop = 105 + (hl.length === 1 ? lh / 2 : hl.length === 3 ? -lh / 3 : 0);
+  ctx.fillStyle = RED;
+  hl.forEach((l, i) => ctx.fillText(l, hx, hTop + hs + i * lh));
+
+  // 右上の権利表記(文字は固定)。右の端から CR_INSET 内側
+  // 高さ:見出しが偶数行なら、まん中の行と行の間。奇数行なら、まん中の行のまん中
+  const box = l => ctx.measureText(l || '国');
+  const n = hl.length, k = Math.floor(n / 2);
+  let crMid;
+  if (n % 2 === 0) {
+    const upper = hTop + hs + (k - 1) * lh + box(hl[k - 1]).actualBoundingBoxDescent;
+    const lower = hTop + hs + k * lh - box(hl[k]).actualBoundingBoxAscent;
+    crMid = (upper + lower) / 2;
+  } else {
+    const b = box(hl[k]);
+    crMid = hTop + hs + k * lh + (b.actualBoundingBoxDescent - b.actualBoundingBoxAscent) / 2;
+  }
+  ctx.font = font(400, CR_SIZE); ctx.fillStyle = '#333'; ctx.textAlign = 'right';
+  const cb = ctx.measureText(COPYRIGHT);
+  ctx.fillText(COPYRIGHT, W - M - CR_INSET, crMid + (cb.actualBoundingBoxAscent - cb.actualBoundingBoxDescent) / 2);
+  ctx.textAlign = 'left';
+
+  // 画像
+  slotRects().forEach((r, i) => drawImage(slots[i], r));
+
+  // キャプション枠
+  ctx.strokeStyle = RED; ctx.lineWidth = 3;
+  ctx.strokeRect(M + 1.5, CAP_Y, IW - 3, CAP_H);
+
+  // 左カラム
+  const lx = M + 34, lw = 320;
+  ctx.fillStyle = RED;
+  const years = `愛用歴${$('years').value}年`;
+  fitFont(years, 900, 66, lw);
+  ctx.fillText(years, lx, CAP_Y + 96);
+  ctx.fillStyle = '#333';
+  const who = $('who').value.split('\n');
+  let ws = 24; ctx.font = font(400, ws);
+  while (ws > 12 && who.some(l => ctx.measureText(l).width > lw)) { ws--; ctx.font = font(400, ws); }
+  const wlh = Math.min(ws * 1.45, (CAP_H - 150) / Math.max(who.length, 1));
+  who.forEach((l, i) => ctx.fillText(l, lx, CAP_Y + 150 + i * wlh));
+
+  // 右カラム
+  const rx = M + 400, rw = W - M - 34 - rx;
+  ctx.fillStyle = '#111';
+  fitFont($('catch').value, 900, 50, rw);
+  ctx.fillText($('catch').value, rx, CAP_Y + 82);
+
+  const bodyTop = CAP_Y + 128, bodyBottom = CAP_Y + CAP_H - 26;
+  let bs = 27, lines, blh;
+  for (;;) {
+    ctx.font = font(400, bs);
+    lines = wrap($('body').value, rw);
+    blh = bs * 1.62;
+    if (bs <= 12 || (lines.length - 1) * blh + bs <= bodyBottom - bodyTop) break;
+    bs--;
+  }
+  ctx.fillStyle = '#333';
+  lines.forEach((l, i) => ctx.fillText(l, rx, bodyTop + bs + i * blh - 6));
+
+  // 下の赤ライン
+  ctx.fillStyle = RED; ctx.fillRect(M, BAR2_Y, IW, 14);
+}
+
+// フォント読み込み後に再描画
+let fontTimer;
+function renderWithFonts() {
+  render();
+  clearTimeout(fontTimer);
+  fontTimer = setTimeout(() => {
+    const txt = ['who', 'catch', 'body']
+      .map(id => $(id).value).join('') + '愛用歴年0123456789' + HEADLINE + LOGO_MAIN + LOGO_SUB + COPYRIGHT + 'クリックドロップで画像を追加';
+    Promise.all([400, 700, 900].map(w => document.fonts.load(`${w} 40px "Noto Sans JP"`, txt)))
+      .then(render).catch(() => {});
+  }, 120);
+}
+
+// 入力
+document.querySelectorAll('input[type=text],textarea').forEach(el => el.addEventListener('input', renderWithFonts));
+// 愛用歴:1〜30 年のプルダウン
+for (let n = 1; n <= 30; n++) $('years').add(new Option(n, n));
+$('years').addEventListener('change', render);
+
+// 枚数切り替え
+document.querySelectorAll('#countSeg button').forEach(b => b.addEventListener('click', () => {
+  count = +b.dataset.n;
+  document.querySelectorAll('#countSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('row1').style.display = count === 2 ? '' : 'none';
+  $('lbl0').textContent = count === 2 ? '左' : '画像';
+  slots.forEach(s => { s.ox = 0; s.oy = 0; });
+  render();
+}));
+
+// 画像読み込み
+function loadFile(file, idx) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      Object.assign(slots[idx], { img: im, zoom: 1, ox: 0, oy: 0 });
+      render();
+    };
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+let pickIdx = 0;
+const fileInput = $('file');
+document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { pickIdx = +b.dataset.pick; fileInput.click(); }));
+fileInput.addEventListener('change', () => { loadFile(fileInput.files[0], pickIdx); fileInput.value = ''; });
+document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+  const i = +b.dataset.reset; Object.assign(slots[i], { zoom: 1, ox: 0, oy: 0 });
+  render();
+}));
+
+// キャンバス操作
+function toCanvas(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+function hit(p) { return slotRects().findIndex(r => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h); }
+
+// 1本指(マウス)のドラッグで移動、2本指でつまんで拡大縮小・2本指のまま動かして移動
+const pointers = new Map(); // pointerId → canvas 上の位置
+let drag = null, pinch = null;
+const zoomClamp = z => Math.max(1, Math.min(4, z));
+function startDrag(i, p) { drag = { i, x: p.x, y: p.y, ox: slots[i].ox, oy: slots[i].oy }; }
+function startPinch() {
+  const [a, b] = [...pointers.values()], s = slots[drag.i];
+  pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zoom: s.zoom, ox: s.ox, oy: s.oy };
+}
+cv.addEventListener('pointerdown', e => {
+  const p = toCanvas(e);
+  if (drag) {
+    // 2本目の指:画像の外でも、いま動かしている画像を拡大縮小する
+    if (pointers.size !== 1) return;
+    pointers.set(e.pointerId, p); startPinch();
+    cv.setPointerCapture(e.pointerId); return;
+  }
+  const i = hit(p);
+  if (i < 0) return;
+  if (!slots[i].img) { pickIdx = i; fileInput.click(); return; }
+  pointers.set(e.pointerId, p);
+  startDrag(i, p);
+  cv.setPointerCapture(e.pointerId); cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || !pointers.has(e.pointerId)) return;
+  const p = toCanvas(e), s = slots[drag.i];
+  pointers.set(e.pointerId, p);
+  if (pinch) {
+    const [a, b] = [...pointers.values()];
+    s.zoom = zoomClamp(pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist);
+    s.ox = pinch.ox + (a.x + b.x) / 2 - pinch.mx; s.oy = pinch.oy + (a.y + b.y) / 2 - pinch.my;
+  } else {
+    s.ox = drag.ox + (p.x - drag.x); s.oy = drag.oy + (p.y - drag.y);
+  }
+  render();
+});
+const endPointer = e => {
+  if (!pointers.delete(e.pointerId)) return;
+  if (pointers.size === 1 && drag) {
+    // 2本指から1本に戻ったら、残った指で続けて移動
+    pinch = null; startDrag(drag.i, [...pointers.values()][0]);
+  } else if (pointers.size === 0) {
+    drag = null; pinch = null; cv.classList.remove('dragging');
+  }
+};
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('wheel', e => {
+  const i = hit(toCanvas(e));
+  if (i < 0 || !slots[i].img) return;
+  e.preventDefault();
+  const s = slots[i];
+  s.zoom = zoomClamp(s.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06));
+  render();
+}, { passive: false });
+cv.addEventListener('dragover', e => e.preventDefault());
+cv.addEventListener('drop', e => {
+  e.preventDefault();
+  const i = hit(toCanvas(e));
+  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  if (i >= 0) loadFile(files[0], i);
+  else files.slice(0, count).forEach((f, k) => loadFile(f, k));
+});
+
+// PNG保存
+$('save').addEventListener('click', () => {
+  render();
+  cv.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'watashi_ga_mainichi.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, 'image/png');
+});
+
+renderWithFonts();
+</script>
+</body>
+</html>

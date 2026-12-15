@@ -51,6 +51,7 @@ const DOC_MAP = [
   [/^backlog\.html$/, "docs/BacklogView.md"],
   [/^keychain-lottery(\.html|_api\.gs)$/, "docs/keychainLottery.md"],
   [/^tshirt-designer\.html$/, "docs/tshirtDesigner.md"],
+  [/^heattech-maker\.html$/, "docs/heattechMaker.md"],
   [/^(index|test)\.html$/, "docs/Base.md"]
 ];
 
